@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 from openai import AsyncOpenAI
 
-from llmchat.api.routes import health
-from llmchat.api.routes import conversation
+from llmchat.api.routes import conversation, health
 from llmchat.config import settings
 from llmchat.llm.openai_client import OpenAIClient
 from llmchat.services.chat_service import ChatService
@@ -17,10 +16,7 @@ def create_app() -> FastAPI:
         model="gpt-4o-mini",
     )
     storage = StorageClient()
-    app.state.chat_service = ChatService(
-        llm_client=llm_client, 
-        storage=storage
-    )
+    app.state.chat_service = ChatService(llm_client=llm_client, storage=storage)
 
     app.include_router(health.router)
     app.include_router(conversation.router)

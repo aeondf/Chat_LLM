@@ -1,3 +1,5 @@
+from collections.abc import AsyncIterator
+
 from openai import AsyncOpenAI
 
 from llmchat.models import Message
@@ -15,3 +17,14 @@ class OpenAIClient:
 
         text = response.choices[0].message.content
         return Message(role="assistant", content=text)
+
+    async def stream_respond(self, history: list[Message]) -> AsyncIterator[str]:
+        stream = await self._client.chat.completions.create(
+            model=self._model,
+            messages=[m.model_dump() for m in history],
+            stream=True,
+        )
+        async for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta is not None:
+                yield delta

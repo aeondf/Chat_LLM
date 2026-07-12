@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
+
 from llmchat.schemas.message import MessageIn, MessageOut
 from llmchat.services.chat_service import ChatService
 
@@ -17,6 +19,26 @@ async def send_message(
     chat_service: ChatService = Depends(get_chat_service),  # noqa: B008
 ) -> MessageOut:
     reply = await chat_service.send_message(
-        user_id=user_id, conversational_id=conversation_id, text=payload.content
+        user_id=user_id,
+        conversational_id=conversation_id,
+        text=payload.content,
     )
     return MessageOut(role=reply.role, content=reply.content)
+
+
+@router.post("/users/{user_id}/conversations/{conversation_id}/messages/stream")
+async def stream_message(
+    user_id: str,
+    conversation_id: str,
+    payload: MessageIn,
+    chat_service: ChatService = Depends(get_chat_service),  # noqa: B008
+) -> StreamingResponse:
+    async def event_source():
+        async for chunk in chat_service.stream_message(
+            user_id=user_id,
+            conversational_id=conversation_id,
+            text=payload.content,
+        ):
+            yield f"data: {chunk}\n\n"
+
+    return StreamingResponse(event_source(), media_type="text/event-stream")
