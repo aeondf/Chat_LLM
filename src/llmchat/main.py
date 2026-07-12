@@ -12,7 +12,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="LLM CHAT")
 
     llm_client = OpenAIClient(
-        client=AsyncOpenAI(api_key=settings.openai_api_key),
+        client=AsyncOpenAI(api_key=settings.openai_api_key, timeout=30.0, max_retries=3),
         model="gpt-4o-mini",
     )
     storage = StorageClient()
