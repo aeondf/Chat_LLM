@@ -8,5 +8,5 @@ class MessageIn(BaseModel):
 
 
 class MessageOut(BaseModel):
-    author: Role
+    role: Role
     content: str
