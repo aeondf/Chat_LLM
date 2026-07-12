@@ -1,13 +1,6 @@
-from typing import Literal, Protocol
+from typing import Protocol
 
-from pydantic import BaseModel
-
-Role = Literal["system", "user", "assistant"]
-
-
-class Message(BaseModel):
-    role: Role
-    content: str
+from llmchat.models import Message
 
 
 class LLMClient(Protocol):

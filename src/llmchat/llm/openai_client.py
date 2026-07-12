@@ -1,6 +1,6 @@
 from openai import AsyncOpenAI
 
-from llmchat.llm.base import Message
+from llmchat.models import Message
 
 
 class OpenAIClient:
