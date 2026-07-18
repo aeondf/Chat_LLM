@@ -5,6 +5,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
     openai_api_key: str
     database_url: str
+    redis_url: str
+    stm_window_size: int = 20
     debug: bool = False
 
 

@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 
 from openai import AsyncOpenAI
 
+from llmchat.llm.prompts import SUMMARIZE_PROMPT
 from llmchat.models import Message
 
 
@@ -28,3 +29,15 @@ class OpenAIClient:
             delta = chunk.choices[0].delta.content
             if delta is not None:
                 yield delta
+
+    async def summarize(self, existing_summary: str | None, deleted: Message) -> str:
+        prompt = SUMMARIZE_PROMPT.format(
+            existing_summary=existing_summary or "(разговор только начался, резюме ещё нет)",
+            role=deleted.role,
+            content=deleted.content,
+        )
+        response = await self._client.chat.completions.create(
+            model=self._model,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        return response.choices[0].message.content
