@@ -1,18 +1,29 @@
+import uuid
+
 import redis.asyncio as redis
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from openai import AsyncOpenAI
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from llmchat.api.routes import conversation, health
 from llmchat.config import settings
 from llmchat.llm.openai_client import OpenAIClient
+from llmchat.logging_config import configure_logging, request_id_var
 from llmchat.memory.redis_client import RedisShortTermMemory
 from llmchat.services.chat_service import ChatService
 from llmchat.storage.postgres_client import PostgresStorage
 
 
 def create_app() -> FastAPI:
+    configure_logging()
     app = FastAPI(title="LLM CHAT")
+
+    @app.middleware("http")
+    async def add_request_id(request: Request, call_next):
+        request_id_var.set(str(uuid.uuid4()))
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id_var.get()
+        return response
 
     llm_client = OpenAIClient(
         client=AsyncOpenAI(api_key=settings.openai_api_key, timeout=30.0, max_retries=3),

@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 
 from llmchat.llm.base import LLMClient
@@ -5,6 +6,8 @@ from llmchat.memory.base import ShortTermMemory
 from llmchat.memory.models import STMContext
 from llmchat.models import Message
 from llmchat.storage.base import Storage
+
+logger = logging.getLogger(__name__)
 
 
 class ChatService:
@@ -31,11 +34,24 @@ class ChatService:
         if evicted is None:
             return
 
+        logger.info(
+            "summarizing evicted message user_id=%s conversation_id=%s evicted_role=%s",
+            user_id,
+            conversational_id,
+            evicted.role,
+        )
         context = await self._memory.get_context(user_id, conversational_id)
         updated_summary = await self._responder.summarize(context.summary, evicted)
         await self._memory.set_summary(user_id, conversational_id, updated_summary)
 
     async def send_message(self, user_id: str, conversational_id: str, text: str) -> Message:
+        logger.info(
+            "send_message start user_id=%s conversation_id=%s text_len=%d",
+            user_id,
+            conversational_id,
+            len(text),
+        )
+
         context = await self._memory.get_context(user_id, conversational_id)
         history_for_llm = self._build_history_for_llm(context)
 
@@ -58,11 +74,25 @@ class ChatService:
             message=reply,
         )
 
+        logger.info(
+            "send_message done user_id=%s conversation_id=%s reply_len=%d",
+            user_id,
+            conversational_id,
+            len(reply.content),
+        )
+
         return reply
 
     async def stream_message(
         self, user_id: str, conversational_id: str, text: str
     ) -> AsyncIterator[str]:
+        logger.info(
+            "stream_message start user_id=%s conversation_id=%s text_len=%d",
+            user_id,
+            conversational_id,
+            len(text),
+        )
+
         context = await self._memory.get_context(user_id, conversational_id)
         history_for_llm = self._build_history_for_llm(context)
 
@@ -88,4 +118,11 @@ class ChatService:
             user_id=user_id,
             conversational_id=conversational_id,
             message=full_reply,
+        )
+
+        logger.info(
+            "stream_message done user_id=%s conversation_id=%s reply_len=%d",
+            user_id,
+            conversational_id,
+            len(full_reply.content),
         )
