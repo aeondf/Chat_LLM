@@ -12,8 +12,11 @@ dependencies = [
     "logging>=0.4.9.6",
     "openai>=2.45.0",
     "pydantic-settings>=2.14.2",
+    "qdrant-client>=1.18.0",
     "redis>=8.0.1",
+    "requests>=2.32.0",
     "sqlalchemy[asyncio]>=2.0.51",
+    "streamlit>=1.40.0",
     "uuid>=1.30",
     "uvicorn>=0.51.0",
 ]

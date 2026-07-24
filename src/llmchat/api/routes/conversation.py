@@ -50,3 +50,21 @@ async def stream_message(
             yield "event: error\ndata: LLM provider is unavailable\n\n"
 
     return StreamingResponse(event_source(), media_type="text/event-stream")
+
+
+@router.post("/users/{user_id}/conversations/{conversation_id}/messages/rag")
+async def send_message_with_rag(
+    user_id: str,
+    conversation_id: str,
+    payload: MessageIn,
+    chat_service: ChatService = Depends(get_chat_service),  # noqa: B008
+) -> MessageOut:
+    try:
+        reply = await chat_service.send_message_with_rag(
+            user_id=user_id,
+            conversational_id=conversation_id,
+            text=payload.content,
+        )
+    except APIError as exc:
+        raise HTTPException(status_code=503, detail="LLM provider is unavailable") from exc
+    return MessageOut(role=reply.role, content=reply.content)
