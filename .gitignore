@@ -8,7 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Environment files (secrets)
 .env
+.env.docker
+
 .ruff_cache/
 .claude/
 .__pycache__

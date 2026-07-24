@@ -22,6 +22,41 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
+  rag-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uvicorn", "rag_service.main:app", "--host", "0.0.0.0", "--port", "8100"]
+    ports:
+      - "8100:8100"
+    env_file: .env.docker
+    depends_on:
+      - qdrant
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: .env.docker
+    depends_on:
+      - postgres
+      - redis
+      - qdrant
+      - rag-service
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE=http://backend:8000
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
   qdrant_data:

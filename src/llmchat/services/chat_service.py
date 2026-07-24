@@ -5,7 +5,7 @@ from llmchat.llm.base import LLMClient
 from llmchat.memory.base import ShortTermMemory
 from llmchat.memory.models import STMContext
 from llmchat.models import Message
-from llmchat.rag.base import Embedder, VectorStorage
+from llmchat.rag.base import RagClient
 from llmchat.storage.base import Storage
 
 logger = logging.getLogger(__name__)
@@ -17,14 +17,12 @@ class ChatService:
         llm_client: LLMClient,
         storage: Storage,
         memory: ShortTermMemory,
-        embedder: Embedder,
-        vector_storage: VectorStorage,
+        rag_client: RagClient,
     ) -> None:
         self._responder = llm_client
         self._storage = storage
         self._memory = memory
-        self._embedder = embedder
-        self._vector_storage = vector_storage
+        self._rag_client = rag_client
 
     def _build_history_for_llm(self, context: STMContext) -> list[Message]:
         recent_chronological = list(reversed(context.recent))
@@ -106,8 +104,7 @@ class ChatService:
         context = await self._memory.get_context(user_id, conversational_id)
         history_for_llm = self._build_history_for_llm(context)
 
-        query_embedding = await self._embedder.embed(text)
-        chunks = await self._vector_storage.search(query_embedding, top_k=3)
+        chunks = await self._rag_client.retrieve(text, top_k=3)
         if chunks:
             logger.info(
                 "rag retrieved chunks user_id=%s conversation_id=%s chunk_count=%d",
